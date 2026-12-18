@@ -16,16 +16,20 @@ def remove(path: Path) -> None:
 
 def main() -> int:
     """Remove all generated documentation targets from the repository."""
-    root = Path.cwd().resolve()
+    root = Path(__file__).resolve().parents[2]
     targets = (
         root / ".sources",
         root / ".build",
         root / ".site",
-        root / "content/products/easybar/configuration/reference.md",
         root / "content/lua/reference",
         root / "content/widget-store/catalog.md",
         root / "content/widget-store/packages",
     )
+
+    # Validate all parents first. A symlink at the final component is safe to unlink.
+    for target in targets:
+        if target.parent.resolve() != target.parent:
+            raise ValueError(f"Refusing to clean through a directory symlink: {target}")
 
     for target in targets:
         remove(target)

@@ -46,6 +46,7 @@ build: $(DEPENDENCIES_STAMP) generate ## Build the production site into .site/.
 	@$(PYTHON) -m mkdocs build --strict -f mkdocs.yml
 
 test: build ## Build the complete documentation site.
+	@$(PYTHON) -m unittest discover -s tests
 
 check: test lint ## Run the complete repository verification suite.
 
