@@ -145,7 +145,13 @@ def load_package(package_dir: Path) -> Package:
         raise ValueError(f"{manifest_path}: repository must be a table")
 
     readme_name = required_string(manifest, "readme", manifest_path)
-    readme_path = package_dir / readme_name
+    relative = Path(readme_name)
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ValueError(f"{manifest_path}: unsafe README path: {readme_name}")
+
+    readme_path = package_dir / relative
+    if readme_path.resolve() != package_dir.resolve() / relative:
+        raise ValueError(f"{manifest_path}: README must not follow symbolic links")
     if not readme_path.is_file():
         raise ValueError(f"{manifest_path}: README does not exist: {readme_path}")
 
